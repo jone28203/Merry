@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Merry Christmas</title>
+<meta name="claude:search" content="Thiệp Giáng sinh 3D bằng hạt sáng màu hồng: bay xuyên cổng vòng sáng, đám bụi xoáy quanh hộp quà mở nắp, kết thành cây thông xoay có mảnh pha lê, tan ra rồi tụ lại, dải lụa quấn quanh và trái tim trên đỉnh. Khung mã noel.js tự gõ, lời chúc Merry Christmas viết dần, có bảng chỉnh tên người nhận và lời nhắn.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;1,500&family=IBM+Plex+Mono:wght@400;500&family=Be+Vietnam+Pro:wght@400;600&display=swap">
+<style>
+:root{--pink:#ffb4ca;--soft:#f7e2e9;--dim:#a58d98;--panel:#160e1b;--line:rgba(255,180,202,.22);color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;overflow:hidden;background:#060309;color:var(--soft);font-family:"Be Vietnam Pro",system-ui,sans-serif}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
+#code{position:fixed;left:max(4vw,16px);top:max(7vh,18px);width:min(310px,64vw);font:400 12px/1.9 "IBM Plex Mono",ui-monospace,monospace;color:#cdb6c1;pointer-events:none}
+#code .hd{display:flex;justify-content:space-between;color:#fff;font-weight:500;padding-bottom:5px;border-bottom:1px solid var(--line)}
+#code .hd i{font-style:normal;color:var(--dim);font-size:10px}
+#code .cm{color:var(--pink);margin-top:6px;opacity:.9}
+#code .ln{white-space:pre;opacity:.38}#code .ln.cur{opacity:1;color:#fff}
+#code .n{display:inline-block;width:2.4em;color:#7a6571;font-size:10px}
+#code .k{color:#ff9fbe}
+#code .caret{display:inline-block;width:1px;height:1.05em;background:var(--pink);vertical-align:middle;animation:bl 1s steps(1) infinite}
+@keyframes bl{50%{opacity:0}}
+#sign{position:fixed;left:63%;top:30%;width:min(34vw,420px);opacity:0;pointer-events:none}
+#sign.show{opacity:1}
+#sign>*{margin:0}
+#wish{font:400 clamp(42px,5.4vw,78px)/1.1 "Great Vibes",cursive;color:#fff;text-shadow:0 0 16px rgba(255,140,180,.6);clip-path:inset(-10px 100% -20px 0)}
+.show #wish{clip-path:inset(-10px -20px -20px 0);transition:clip-path 2.4s cubic-bezier(.5,0,.3,1)}
+#msg,#sub,#to,#from{opacity:0;transform:translateY(6px)}
+.show #msg,.show #sub,.show #to,.show #from{opacity:1;transform:none;transition:opacity 1.4s,transform 1.4s}
+.show #msg{transition-delay:1.8s}.show #sub{transition-delay:2.8s}.show #to{transition-delay:3.4s}.show #from{transition-delay:3.8s}
+#msg{font:500 clamp(14px,1.35vw,18px)/2 "Cormorant Garamond",serif;margin-top:8px;white-space:pre-line;color:var(--soft)}
+#sub{font:italic 500 clamp(13px,1.2vw,16px) "Cormorant Garamond",serif;color:var(--pink);margin-top:6px}
+#to{font:500 clamp(16px,1.5vw,20px) "Cormorant Garamond",serif;margin-top:14px;letter-spacing:.05em}
+#from{font:italic 500 15px "Cormorant Garamond",serif;color:var(--dim);margin-top:4px}
+.fab{position:fixed;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:3;height:40px;border-radius:20px;border:1px solid var(--line);background:rgba(22,14,27,.82);color:var(--pink);cursor:pointer;font:600 13px "Be Vietnam Pro",sans-serif;padding:0 16px}
+#gear{left:14px}#replay{left:116px}
+.fab:focus-visible,#edit :focus-visible{outline:2px solid var(--pink);outline-offset:2px}
+#edit{position:fixed;left:14px;bottom:calc(64px + env(safe-area-inset-bottom,0px));z-index:4;width:min(330px,calc(100vw - 28px));max-height:70vh;overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;display:none}
+#edit.on{display:block}
+#edit label{display:block;font-size:12px;margin:12px 0 4px;color:var(--pink)}#edit label:first-child{margin:0 0 4px}
+#edit input,#edit textarea{width:100%;font:inherit;font-size:14px;padding:9px 10px;border:1px solid var(--line);border-radius:8px;background:#0c0710;color:var(--soft)}
+#edit textarea{height:84px;resize:vertical}
+#edit .go{margin-top:14px;width:100%;height:40px;border:0;border-radius:20px;background:var(--pink);color:#2a1020;font:600 14px "Be Vietnam Pro",sans-serif;cursor:pointer}
+@media (max-width:760px){
+#sign{left:50%;top:auto;bottom:calc(66px + env(safe-area-inset-bottom,0px));width:86vw;text-align:center;transform:translateX(-50%)}
+#wish{font-size:clamp(40px,12vw,60px)}
+#msg{line-height:1.7;margin-top:4px}
+}
+@media (prefers-reduced-motion:reduce){.show #wish{transition:none}.caret{animation:none}}
+</style>
+</head>
+<body>
+<canvas id="cv"></canvas>
+<div id="code" aria-hidden="true"></div>
+<section id="sign" aria-live="polite"><h1 id="wish"></h1><p id="msg"></p><p id="sub"></p><p id="to"></p><p id="from"></p></section>
+<button class="fab" id="gear" type="button">Chỉnh sửa</button>
+<button class="fab" id="replay" type="button">Phát lại</button>
+<form id="edit" onsubmit="return false">
+  <label for="fTo">Gửi đến (To)</label><input id="fTo" type="text" maxlength="40">
+  <label for="fWish">Lời chào lớn</label><input id="fWish" type="text" maxlength="30">
+  <label for="fMsg">Lời nhắn</label><textarea id="fMsg" maxlength="300"></textarea>
+  <label for="fSub">Dòng nhỏ in nghiêng</label><input id="fSub" type="text" maxlength="60">
+  <label for="fFrom">Người gửi (có thể để trống)</label><input id="fFrom" type="text" maxlength="40">
+  <button type="button" class="go" id="apply">Áp dụng và phát lại</button>
+</form>
+<script>
+/* ====== THAY NỘI DUNG Ở ĐÂY ====== */
+const CONFIG = {
+  to: "Quỳnh Anh",
+  wish: "Merry Christmas",
+  msg: "Chúc người mình thương một mùa đông ấm,\nvà khi bạn ước thay cho mọi người,\nnhớ ước một điều cho chính mình nữa.",
+  sub: "May this winter be kind to you.",
+  from: ""
+};
+/* ================================= */
+const $ = s => document.querySelector(s);
+try { const s = JSON.parse(localStorage.getItem("noel2") || "null"); if (s) Object.assign(CONFIG, s); } catch (e) {}
+const reduce = matchMedia("(prefers-reduced-motion:reduce)").matches;
+const rnd = (a, b) => a + Math.random() * (b - a), clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), ease = t => t * t * (3 - 2 * t), TAU = 6.2832;
+
+/* ---------- khung mã ---------- */
+const STEPS = [[0,"xuyên cổng","portal = crossGate"],[3.2,"mở hộp quà","lid = openGift"],[6,"kết thành cây","pine = formTree"],[8.6,"bung mảnh băng","flecks = unwrapGift"],[10.4,"nạp băng giá","charge = chargeIce"],[11.6,"tan thành mảnh","dust = scatter"],[14.4,"tụ lại","snow = gather"],[17,"dải lụa quấn quanh","silk = windRibbon"],[19.4,"thắp trái tim","heart = lightHeart"],[20.6,"viết lời chúc","ink = writeWish"],[22.8,"trái tim đập","beat = pulseHeart"]];
+let lastStep = -1;
+function codeUI(T){
+  let i = 0; while (i + 1 < STEPS.length && T >= STEPS[i + 1][0]) i++;
+  const line = "const " + STEPS[i][2] + "(t);", typed = Math.floor(clamp((T - STEPS[i][0]) / .9) * line.length), hl = s => s.replace(/^const/, '<span class="k">const</span>');
+  let h = '<div class="hd">noel.js<i>' + T.toFixed(1).padStart(4, "0") + ' s</i></div><div class="cm">// ' + STEPS[i][1] + "</div>";
+  for (let k = Math.max(0, i - 3); k <= i; k++){
+    const full = "const " + STEPS[k][2] + "(t);", cur = k === i;
+    h += '<div class="ln' + (cur ? " cur" : "") + '"><span class="n">' + String(k + 3).padStart(2, "0") + "</span>" + hl(cur ? line.slice(0, typed) : full) + (cur ? '<span class="caret"></span>' : "") + "</div>";
+  }
+  if (i !== lastStep || typed < line.length || T - STEPS[i][0] < 1.2){ $("#code").innerHTML = h; lastStep = i; }
+}
+
+/* ---------- canvas ---------- */
+const cv = $("#cv"), cx = cv.getContext("2d"), bc1 = document.createElement("canvas"), bc2 = document.createElement("canvas"), b1 = bc1.getContext("2d"), b2 = bc2.getContext("2d");
+let W, H, DPR, cX, cY, TH, R, F, mobile, bg;
+function layout(){
+  DPR = Math.min(devicePixelRatio || 1, 2); W = innerWidth; H = innerHeight; mobile = W < 760;
+  cv.width = W * DPR; cv.height = H * DPR; cx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  bc1.width = Math.ceil(W / 4); bc1.height = Math.ceil(H / 4); bc2.width = Math.ceil(W / 14); bc2.height = Math.ceil(H / 14);
+  if (mobile){ TH = H * .42; cX = W / 2; cY = H * .47; R = Math.min(TH * .36, W * .4); }
+  else { TH = Math.min(H * .74, W * .6); cX = W * .4; cY = H * .54; R = TH * .36; }
+  F = R * 5;
+  bg = cx.createRadialGradient(cX, H * .85, 0, cX, H * .85, Math.max(W, H) * .8); bg.addColorStop(0, "#2b0f26"); bg.addColorStop(.5, "#12091a"); bg.addColorStop(1, "#050208");
+}
+addEventListener("resize", layout); layout();
+
+/* sprite phát sáng */
+const spr = document.createElement("canvas"); spr.width = spr.height = 64;
+(function(){ const g = spr.getContext("2d"), r = g.createRadialGradient(32, 32, 0, 32, 32, 32); r.addColorStop(0, "rgba(255,255,255,1)"); r.addColorStop(.18, "rgba(255,205,225,.8)"); r.addColorStop(.5, "rgba(255,110,170,.22)"); r.addColorStop(1, "rgba(255,90,160,0)"); g.fillStyle = r; g.fillRect(0, 0, 64, 64); })();
+const glow = (x, y, r, a) => { cx.globalAlpha = a; cx.drawImage(spr, x - r, y - r, r * 2, r * 2); };
+
+/* hạt */
+const mk = (shell, extra) => { const t = Math.pow(Math.random(), .82), o = { t, rr: shell ? rnd(.82, 1) : rnd(.5, 1), a: rnd(0, TAU), ph: rnd(0, TAU), s: rnd(.9, 2.2), g: 0 | rnd(0, 3), sh: Math.pow(Math.random(), .45) * 1.05, sa: rnd(0, TAU), sy: rnd(-.5, .5), d: rnd(.4, 2.6), ex: 0, ey: 0, ez: 0, sp: rnd(-4, 4), w: 0 };
+  const u = rnd(-1, 1), th = rnd(0, TAU), q = Math.sqrt(1 - u * u); o.ex = q * Math.cos(th); o.ey = u; o.ez = q * Math.sin(th); o.w = 2.2 / (.35 + o.sh); Object.assign(o, extra); return o; };
+const NP = innerWidth < 760 ? 3400 : 6200;
+const D = Array.from({length: NP}, () => mk(false)), SH = Array.from({length: 300}, () => mk(true, { s: rnd(5, 13) })), LT = Array.from({length: 240}, () => mk(true, { s: rnd(5, 16) }));
+const stars = Array.from({length: 180}, () => ({ x: Math.random(), y: Math.random(), r: rnd(.5, 1.5), ph: rnd(0, TAU), v: rnd(.5, 1.8) }));
+const snow = Array.from({length: 110}, () => ({ x: Math.random(), y: Math.random(), z: rnd(.3, 1), d: rnd(0, TAU) }));
+const rays = Array.from({length: 160}, () => ({ a: rnd(0, TAU), o: Math.random(), l: rnd(.2, .7) }));
+const COL = ["#ffeaf1", "#ffb6cf", "#ff86b2"], SCOL = ["rgba(255,236,244,", "rgba(255,150,195,"];
+
+/* vị trí 3D của một hạt tại thời điểm T */
+let X, Y, Z, T = 0, rot = 0;
+function place(p){
+  const r = (1 - p.t) * R * (1 - .2 * ((p.t * 9) % 1)) * p.rr, tx = r * Math.cos(p.a), tz = r * Math.sin(p.a), ty = -p.t * TH;
+  const sa = p.sa + T * p.w, sx = p.sh * R * 1.1 * Math.cos(sa), sz = p.sh * R * 1.1 * Math.sin(sa), sy = -TH * .5 + p.sy * R * 1.1;
+  const a = ease(clamp((T - 6 - p.t * 1.8) / 1.8));
+  X = sx + (tx - sx) * a; Y = sy + (ty - sy) * a; Z = sz + (tz - sz) * a;
+  const b = 1 - Math.pow(1 - clamp((T - 11.6) / 2.2), 3), c = ease(clamp((T - 14.4 - (1 - p.t) * .8) / 1.9)), w = b * (1 - c);
+  if (w > 0){ const sw = 1 + Math.sin(T * .9 + p.ph) * .08;
+    X += (tx + p.ex * p.d * R * sw - X) * w; Y += (ty + p.ey * p.d * R * sw - Y) * w; Z += (tz + p.ez * p.d * R * sw - Z) * w; }
+  return a;
+}
+let PX, PY, PK, PZ;
+function proj(x, y, z){
+  const c = Math.cos(rot), s = Math.sin(rot), rx = x * c + z * s, rz = -x * s + z * c, k = F / (F + rz);
+  PX = cX + rx * k; PY = cY + (y + TH * .5 + rz * .17) * k; PK = k; PZ = rz;
+}
+
+function portal(){
+  const fade = T < 2.6 ? 1 : clamp(1 - (T - 2.6) / .9); if (fade <= 0) return;
+  const cyP = cY, sp = 1 + T * .4;
+  for (const r of rays){ const u = (r.o + T * .9) % 1, r0 = R * .1 + u * u * R * 3.4, r1 = r0 + r0 * r.l * (.3 + T * .1);
+    cx.globalAlpha = fade * .55 * u; cx.strokeStyle = "#ffbcd6"; cx.lineWidth = .8;
+    cx.beginPath(); cx.moveTo(cX + Math.cos(r.a) * r0, cyP + Math.sin(r.a) * r0 * .6); cx.lineTo(cX + Math.cos(r.a) * r1, cyP + Math.sin(r.a) * r1 * .6); cx.stroke(); }
+  for (let k = 0; k < 7; k++){
+    const u = ((k / 7) + T * .36) % 1, rr = R * (.3 + 3.2 * u * u), a = Math.sin(Math.PI * Math.min(1, u * 1.1)) * fade;
+    cx.beginPath(); cx.ellipse(cX, cyP, rr, rr * .52, .06 * Math.sin(T), 0, TAU);
+    cx.globalAlpha = a * .5; cx.strokeStyle = "#ff5f9e"; cx.lineWidth = 3 + u * 16; cx.stroke();
+    cx.globalAlpha = a * .9; cx.strokeStyle = "#ffd3e3"; cx.lineWidth = 1 + u * 3; cx.stroke();
+    cx.setLineDash([rr * .25, rr * .12]); cx.lineDashOffset = -T * 80 * (k % 2 ? 1 : -1); cx.globalAlpha = a * .7; cx.strokeStyle = "#ff9fc4"; cx.lineWidth = 1.4; cx.beginPath(); cx.ellipse(cX, cyP, rr * .94, rr * .49, 0, 0, TAU); cx.stroke(); cx.setLineDash([]);
+  }
+  const s = R * .12; cx.save(); cx.translate(cX, cyP); cx.scale(Math.cos(T * 2.2), 1); cx.globalAlpha = fade; cx.fillStyle = "#ffd6e6";
+  cx.beginPath(); cx.moveTo(0, -s * 1.5); cx.lineTo(s * .55, 0); cx.lineTo(0, s * 1.5); cx.lineTo(-s * .55, 0); cx.closePath(); cx.fill(); cx.restore();
+  glow(cX, cyP, R * (.6 + .3 * Math.sin(T * 6)), fade);
+}
+
+function gift(){
+  if (T < 3) return; const g = R * .2, gx = cX - R * .9, gy = cY + TH * .5 + R * .08, o = ease(clamp((T - 3.2) / .8)), al = clamp((T - 3) / .5);
+  cx.globalCompositeOperation = "lighter"; glow(gx, gy - g * .5, g * 2.4, al * .8);
+  cx.globalAlpha = al; cx.lineWidth = 1.4; cx.strokeStyle = "#ffd3e3"; cx.fillStyle = "rgba(255,110,170,.4)";
+  cx.beginPath(); cx.rect(gx - g / 2, gy - g * .8, g, g * .8); cx.fill(); cx.stroke();
+  cx.fillStyle = "rgba(255,200,222,.45)"; cx.fillRect(gx - g * .07, gy - g * .8, g * .14, g * .8);
+  cx.save(); cx.translate(gx + o * g * .25, gy - g * .8 - o * g * .45); cx.rotate(-o * .5); cx.fillStyle = "rgba(255,150,195,.55)"; cx.beginPath(); cx.rect(-g * .56, -g * .24, g * 1.12, g * .24); cx.fill(); cx.stroke(); cx.restore();
+  if (T < 7) { cx.globalAlpha = al * .5 * (1 - o * .3); cx.fillStyle = "#ffd0e2"; cx.beginPath(); cx.moveTo(gx - g * .4, gy - g * .8); cx.lineTo(gx - g * 1.5, gy - g * 5); cx.lineTo(gx + g * 1.5, gy - g * 5); cx.lineTo(gx + g * .4, gy - g * .8); cx.fill(); }
+}
+
+function star(x, y, s, a){ if (s <= 0) return; glow(x, y, s * 2.2, a); cx.globalAlpha = a; cx.strokeStyle = "#fff"; cx.lineWidth = 1.4; const q = s * 1.4;
+  cx.beginPath(); cx.moveTo(x - q, y); cx.lineTo(x + q, y); cx.moveTo(x, y - q * 1.5); cx.lineTo(x, y + q * 1.5); cx.stroke(); }
+
+function frame(now){
+  T = reduce ? 25 : (now - t0) / 1000; rot = T * .45;
+  cx.globalCompositeOperation = "source-over"; cx.globalAlpha = 1; cx.fillStyle = bg; cx.fillRect(0, 0, W, H);
+  cx.globalCompositeOperation = "lighter"; cx.fillStyle = "#ffdbe7";
+  for (const s of stars){ cx.globalAlpha = .2 + .5 * Math.sin(T * s.v + s.ph) ** 2; cx.fillRect(Math.round(s.x * W), Math.round(s.y * H), s.r, s.r); }
+  portal();
+  /* tia nạp băng giá */
+  const ch = T > 10.2 && T < 12.4 ? Math.sin(clamp((T - 10.2) / 2.2) * Math.PI) : 0;
+  if (ch > 0){ cx.strokeStyle = "#ffc2d9"; cx.lineWidth = .9; for (const r of rays){ const u = (r.o + T * 1.2) % 1, r0 = R * (.9 + u * 3.5), r1 = r0 + R * r.l * .9; cx.globalAlpha = ch * .5 * (1 - u); cx.beginPath(); cx.moveTo(cX + Math.cos(r.a) * r0, cY + Math.sin(r.a) * r0 * .8); cx.lineTo(cX + Math.cos(r.a) * r1, cY + Math.sin(r.a) * r1 * .8); cx.stroke(); } }
+  /* hạt bụi (điểm ảnh sắc nét) */
+  const al = clamp((T - 2.9) / 1.1);
+  if (al > 0) for (let g = 0; g < 3; g++){ cx.fillStyle = COL[g];
+    for (const p of D){ if (p.g !== g) continue; place(p); proj(X, Y, Z);
+      const tw = .5 + .5 * Math.sin(T * 3 + p.ph); cx.globalAlpha = al * (.3 + .7 * tw) * clamp(.55 + PZ / (R * 2.2), .25, 1);
+      const sz = Math.max(1, p.s * PK * (T < 6 ? .8 : 1)); cx.fillRect(Math.round(PX * DPR) / DPR, Math.round(PY * DPR) / DPR, sz, sz); } }
+  /* mảnh pha lê */
+  if (T > 3.6) for (let g = 0; g < 2; g++){ cx.fillStyle = SCOL[g] + (g ? ".75)" : ".9)"); cx.globalAlpha = clamp((T - 3.6) / 1.2); cx.beginPath();
+    for (let i = g; i < SH.length; i += 2){ const p = SH[i]; place(p); proj(X, Y, Z); if (PZ < -R * .9) continue; const ang = p.a + T * p.sp * (T > 11.6 && T < 16.5 ? 1.5 : .4), L = p.s * PK * .85, Wd = L * .32, c = Math.cos(ang), s = Math.sin(ang);
+      cx.moveTo(PX + c * L, PY + s * L); cx.lineTo(PX - s * Wd, PY + c * Wd); cx.lineTo(PX - c * L, PY - s * L); cx.lineTo(PX + s * Wd, PY - c * Wd); cx.closePath(); }
+    cx.fill(); }
+  /* đèn lấp lánh */
+  if (T > 4) for (const p of LT){ place(p); proj(X, Y, Z); const tw = Math.max(0, Math.sin(T * 2.4 + p.ph)); glow(PX, PY, p.s * PK * (1 + tw * .6), clamp((T - 4) / 1.5) * (.25 + .75 * tw) * clamp(.5 + PZ / (R * 2), .2, 1)); }
+  /* sao băng quanh khối bụi */
+  if (T > 3.6 && T < 8.6){ const k = clamp((T - 3.6) / .5) * clamp((8.6 - T) / .8); for (let i = 0; i < 34; i++){ const th = T * 3.3 - i * .06, rr = R * 1.1 * (1 - (T - 3.6) * .035), x = cX + Math.cos(th) * rr, y = cY + Math.sin(th) * rr * .36 + Math.sin(th * .5) * 6; glow(x, y, (i ? 6 : 16) * (1 - i / 34), k * (1 - i / 34)); } }
+  /* dải lụa */
+  const rp = clamp((T - 17) / 2.4);
+  if (rp > 0){ const K = 460; let px, py; cx.lineCap = "round";
+    for (let k = 0; k <= K * rp; k++){ const u = k / K, t = .04 + u * .9, r = (1 - t) * R * 1.06, an = -u * 4.4 * TAU + rot; proj(r * Math.cos(an), -t * TH, r * Math.sin(an));
+      const fr = clamp(.45 + PZ / (R * 1.5), .3, 1);
+      if (k){ cx.globalAlpha = .22 * fr; cx.strokeStyle = "#ff6fa6"; cx.lineWidth = 9 * PK; cx.beginPath(); cx.moveTo(px, py); cx.lineTo(PX, PY); cx.stroke();
+        cx.globalAlpha = .95 * fr; cx.strokeStyle = "#ffe6ef"; cx.lineWidth = 2 * PK; cx.stroke(); }
+      px = PX; py = PY; if (k % 9 === 0) glow(PX, PY, 7 * PK, .7 * fr); }
+    glow(px, py, 22, rp < 1 ? 1 : 0); }
+  /* sao và trái tim trên đỉnh */
+  proj(0, -TH, 0); const tipX = PX, tipY = PY;
+  const sv = clamp((T - 8.2) / .8) * (1 - ease(clamp((T - 19.4) / .8)));
+  star(tipX, tipY - R * .02, R * .07 * sv * (1 + .15 * Math.sin(T * 4)), sv);
+  const hp = clamp((T - 19.4) / 1.4);
+  if (hp > 0){ const beat = T > 22.8 ? 1 + .07 * Math.sin(T * 6) ** 3 : 1, s = R * .016 * beat, hy = tipY - R * .17; const N = Math.floor(120 * hp);
+    cx.lineJoin = "round"; for (const [sc, lw, a, col] of [[1, 9, .14, "#ff5f9e"], [1, 3.4, .5, "#ff9fc4"], [1, 1.3, 1, "#fff"], [.7, 1.1, .8, "#ffd3e3"]]){
+      cx.beginPath(); for (let i = 0; i <= N; i++){ const th = i / 120 * TAU, x = 16 * Math.sin(th) ** 3, y = -(13 * Math.cos(th) - 5 * Math.cos(2 * th) - 2 * Math.cos(3 * th) - Math.cos(4 * th));
+        i ? cx.lineTo(tipX + x * s * sc, hy + y * s * sc) : cx.moveTo(tipX + x * s * sc, hy + y * s * sc); }
+      cx.globalAlpha = a; cx.strokeStyle = col; cx.lineWidth = lw; cx.stroke(); }
+    glow(tipX, hy, s * 30 * beat, .5 * hp); }
+  gift();
+  /* tuyết */
+  for (const s of snow){ const y = ((s.y + T * .02 * s.z) % 1), x = s.x + Math.sin(T * .5 + s.d) * .01; cx.globalAlpha = .35 + .4 * s.z; cx.fillStyle = "#fff"; const z = s.z * 2.4; cx.fillRect(Math.round(x * W), Math.round(y * H), z, z); }
+  /* bloom */
+  b1.clearRect(0, 0, bc1.width, bc1.height); b1.drawImage(cv, 0, 0, bc1.width, bc1.height);
+  b2.clearRect(0, 0, bc2.width, bc2.height); b2.drawImage(bc1, 0, 0, bc2.width, bc2.height);
+  cx.globalCompositeOperation = "lighter"; cx.globalAlpha = .55; cx.drawImage(bc1, 0, 0, W, H); cx.globalAlpha = .7; cx.drawImage(bc2, 0, 0, W, H);
+  cx.globalAlpha = 1;
+  codeUI(T); if (T > 20.6) $("#sign").classList.add("show");
+  requestAnimationFrame(frame);
+}
+
+/* ---------- nội dung & điều khiển ---------- */
+let t0 = performance.now();
+function fillText(){
+  $("#wish").textContent = CONFIG.wish; $("#msg").textContent = CONFIG.msg; $("#sub").textContent = CONFIG.sub;
+  $("#to").textContent = CONFIG.to ? "To: " + CONFIG.to : ""; $("#from").textContent = CONFIG.from ? "— " + CONFIG.from : ""; document.title = CONFIG.wish + (CONFIG.to ? " · " + CONFIG.to : "");
+}
+function replay(){ t0 = performance.now(); $("#sign").classList.remove("show"); lastStep = -1; fillText(); }
+$("#replay").onclick = replay;
+$("#gear").onclick = () => { $("#edit").classList.toggle("on"); $("#fTo").value = CONFIG.to; $("#fWish").value = CONFIG.wish; $("#fMsg").value = CONFIG.msg; $("#fSub").value = CONFIG.sub; $("#fFrom").value = CONFIG.from; };
+$("#apply").onclick = () => {
+  Object.assign(CONFIG, { to: $("#fTo").value.trim(), wish: $("#fWish").value.trim() || CONFIG.wish, msg: $("#fMsg").value, sub: $("#fSub").value.trim(), from: $("#fFrom").value.trim() });
+  try { localStorage.setItem("noel2", JSON.stringify(CONFIG)); } catch (e) {}
+  $("#edit").classList.remove("on"); replay();
+};
+fillText(); requestAnimationFrame(frame);
+</script>
+</body>
+</html>
